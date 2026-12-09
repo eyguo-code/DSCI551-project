@@ -1,3 +1,5 @@
+"""Render the MovieLens query workload and index experiment in Streamlit."""
+
 from datetime import date, timedelta
 from textwrap import dedent
 

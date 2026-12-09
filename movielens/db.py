@@ -5,6 +5,7 @@ from pymysql.cursors import DictCursor
 
 
 def connect():
+    """Open an autocommit connection with named columns using MOVIELENS_DB_* settings."""
     return pymysql.connect(
         host=os.getenv("MOVIELENS_DB_HOST", "127.0.0.1"),
         port=int(os.getenv("MOVIELENS_DB_PORT", "3306")),

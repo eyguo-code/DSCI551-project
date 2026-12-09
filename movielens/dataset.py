@@ -33,7 +33,11 @@ def _utc_datetime(timestamp):
 
 
 def read_dataset(zip_path):
-    """Read the MovieLens CSVs without extracting the ZIP onto disk."""
+    """Read the MovieLens ZIP and return rows keyed by their MySQL table names.
+
+    Preserve source movie and user IDs, assign genre IDs as genres appear, and
+    convert rating and tag timestamps to UTC values for MySQL DATETIME columns.
+    """
     with ZipFile(zip_path) as archive:
         movies, ratings, tags, movie_genres = [], [], [], []
         genre_ids = {}

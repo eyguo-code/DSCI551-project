@@ -20,7 +20,12 @@ FORCED_BENCHMARK_SQL = BENCHMARK_SQL.replace(
 
 
 def compare(db, start, stop, repeats=5):
-    """Compare the baseline against a forced timestamp index for the same date range."""
+    """Compare the baseline and forced timestamp index for the same UTC window.
+
+    Check ordered results during warmup and alternate which plan runs first.
+    The client medians include fetching rows. EXPLAIN ANALYZE provides separate
+    server-side timings. Restore the optimizer settings before returning.
+    """
     if start >= stop or repeats < 1:
         raise ValueError("Use a nonempty date window and at least one timing run.")
 

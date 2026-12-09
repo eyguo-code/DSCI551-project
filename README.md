@@ -27,6 +27,18 @@ Create a dedicated empty MySQL schema and an account with `SELECT`, `CREATE`, `I
 
 The importer creates the tables, inserts the snapshot in one transaction, and refuses to overwrite existing rows. An alternate archive path can be passed to `movielens.load`. This demo’s preset benchmark dates and expected counts are based on the supplied ZIP.
 
+## Code structure
+
+| File | Responsibility |
+| --- | --- |
+| [Start-Demo.cmd](Start-Demo.cmd), [Start-Demo.ps1](Start-Demo.ps1) | Start a private MySQL instance, load the snapshot on first use, and run Streamlit or the verification suite. |
+| [movielens/dataset.py](movielens/dataset.py) | Read and validate the MovieLens CSV files inside the ZIP and prepare rows for the six tables. |
+| [movielens/load.py](movielens/load.py), [schema.sql](schema.sql) | Create the schema, bulk-load the normalized rows in foreign-key order, and refresh optimizer statistics. A database lock prevents simultaneous imports. |
+| [movielens/db.py](movielens/db.py), [movielens/queries.py](movielens/queries.py) | Open MySQL connections and provide the parameterized queries for search, rankings, genre totals, and rating activity. |
+| [app.py](app.py) | Read Streamlit filters, call the query functions, and display the returned rows and SQL. The date picker includes the end date by passing the next day as the exclusive SQL upper bound. |
+| [movielens/experiment.py](movielens/experiment.py) | Run the timestamp-index comparison over all matching ratings, check that both plans return identical ordered rows, and restore the original session optimizer settings. |
+| [tests/test_demo.py](tests/test_demo.py) | Check archive normalization, MySQL queries and execution plans, and the Streamlit controls and SQL display. |
+
 ## Walk through the demo
 
 1. **Explore.** Search for **Toy Story** and filter by **Animation**. Show the genres and user tags attached to each movie.

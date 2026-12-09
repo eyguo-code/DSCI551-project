@@ -1,3 +1,9 @@
+"""Build parameterized SQL for the Streamlit workload.
+
+Query builders return SQL and its bound values so the app can execute a query
+and display the same statement with the current filter values.
+"""
+
 import json
 
 from .db import select
@@ -127,6 +133,7 @@ def rating_count(db, start, stop):
 
 
 def rating_activity_query(start, stop, limit=250):
+    """Return the query for a half-open UTC window ordered by time, user, and movie."""
     return f"""
         SELECT r.rated_at, r.user_id, m.title, r.rating
         FROM ratings AS r JOIN movies AS m USING (movie_id)

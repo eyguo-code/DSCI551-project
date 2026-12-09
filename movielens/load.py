@@ -22,7 +22,11 @@ INSERTS = {
 
 
 def load_snapshot(db, data):
-    """Create the project tables and load a snapshot atomically into empty tables."""
+    """Create project tables and bulk-insert one snapshot into a dedicated schema.
+
+    Hold a schema-specific MySQL lock throughout. Commit the row inserts as one
+    transaction, then refresh the statistics used by the optimizer.
+    """
     lock_name = sha256(db.db).hexdigest()
     with db.cursor() as cursor:
         cursor.execute("SELECT GET_LOCK(%s, 10) AS acquired", (lock_name,))
